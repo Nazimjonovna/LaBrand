@@ -1,215 +1,51 @@
-from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordRequestForm
+# app/api/v1/auth.py
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.db.session import get_async_session
-from app.models.models import User
-from app.utils.security import verify_password, create_access_token  # bu funksiyalarni to'g'ri import qil
-from sqlalchemy.future import select
+from fastapi.security import OAuth2PasswordRequestForm
+from app.schemas.schemas import UserCreate, Token
+from app.crud.user import crud_user
+from app.core.database import get_db
+from app.core.security import create_access_token, verify_password
+from app.core.tokens import generate_email_token, confirm_email_token
+from app.core.email import send_confirmation_email
+from app.schemas.schemas import UserRead
 
-router = APIRouter()
+router = APIRouter(prefix="/auth", tags=["auth"])
 
-
-async def authenticate_user(db: AsyncSession, username: str, password: str):
-    result = await db.execute(select(User).where(User.username == username))
-    user = result.scalars().first()
-    if not user:
-        return None
-    if not verify_password(password, user.hashed_password):
-        return None
+@router.post("/register", response_model=UserRead, status_code=status.HTTP_201_CREATED)
+async def register(user_in: UserCreate, db: AsyncSession = Depends(get_db)):
+    if await crud_user.get_by_email(db, user_in.email):
+        raise HTTPException(status_code=400, detail="Email already registered")
+    user = await crud_user.create(db, user_in)
+    token = generate_email_token(user.email)
+    # send email (fire-and-forget)
+    await send_confirmation_email(user.email, user.full_name, token)
     return user
 
-
-@router.post("/login")
-async def login(
-    form_data: OAuth2PasswordRequestForm = Depends(),
-    db: AsyncSession = Depends(get_async_session)
-):
-    user = await authenticate_user(db, form_data.username, form_data.password)
+@router.get("/confirm")
+async def confirm_email(token: str = Query(...), db: AsyncSession = Depends(get_db)):
+    email = confirm_email_token(token)
+    if not email:
+        raise HTTPException(status_code=400, detail="Invalid or expired token")
+    user = await crud_user.get_by_email(db, email)
     if not user:
-        raise HTTPException(status_code=400, detail="Incorrect username or password")
+        raise HTTPException(status_code=404, detail="User not found")
+    if user.is_active:
+        return {"message": "Already active"}
+    user.is_active = True
+    db.add(user)
+    await db.commit()
+    await db.refresh(user)
+    return {"message": "Email confirmed"}
 
-    access_token = create_access_token({"sub": user.username})
+@router.post("/login", response_model=Token)
+async def login(form_data: OAuth2PasswordRequestForm = Depends(), db: AsyncSession = Depends(get_db)):
+    user = await crud_user.get_by_email(db, form_data.username)
+    if not user:
+        raise HTTPException(status_code=400, detail="Incorrect email or password")
+    if not verify_password(form_data.password, user.hashed_password):
+        raise HTTPException(status_code=400, detail="Incorrect email or password")
+    if not user.is_active:
+        raise HTTPException(status_code=403, detail="Please confirm your email first")
+    access_token = create_access_token(subject=user.id)
     return {"access_token": access_token, "token_type": "bearer"}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-# from fastapi import APIRouter, Depends, HTTPException
-# from fastapi.security import OAuth2PasswordRequestForm
-# from sqlalchemy.ext.asyncio import AsyncSession
-# from app.core.database import get_async_session
-# from app.core.security import create_access_token
-# from sqlalchemy.ext.asyncio import AsyncSession
-# from sqlalchemy import select
-# from passlib.context import CryptContext
-# from app.models.models import User
-
-# router = APIRouter(prefix="/auth", tags=["Auth"])
-
-# pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
-# async def authenticate_user(username: str, password: str, session: AsyncSession):
-#     query = select(User).where(User.username == username)
-#     result = await session.execute(query)
-#     user = result.scalar_one_or_none()
-    
-#     if not user:
-#         return None
-    
-#     if not pwd_context.verify(password, user.hashed_password):
-#         return None
-
-#     return user
-
-# @router.post("/login")
-# async def login(form_data: OAuth2PasswordRequestForm = Depends(), db: AsyncSession = Depends(get_async_session)):
-#     user = await authenticate_user(db, form_data.username, form_data.password)
-#     if not user:
-#         raise HTTPException(status_code=400, detail="Incorrect credentials")
-#     token = create_access_token({"sub": user.username})
-#     return {"access_token": token, "token_type": "bearer"}

@@ -1,263 +1,536 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, EmailStr, condecimal
 from typing import Optional
-from decimal import Decimal
-from uuid import UUID
-from datetime import datetime
-from app.core.database import Base
+from enum import Enum
 
+# -------------------------------
+# Enums
+# -------------------------------
+class UserRole(str, Enum):
+    ROOT_ADMIN = "root_admin"
+    ADMIN = "admin"
+    BRAND_MANAGER = "brand_manager"
+    CLIENT = "client"
 
-# === User ===
+# -------------------------------
+# User Schemas
+# -------------------------------
+class UserRole(str, Enum):
+    CLIENT = "CLIENT"
+    ADMIN = "ADMIN"
+    SUPERADMIN = "SUPERADMIN"
 
+# Asosiy bazaviy schema (yaratish va o‘qishda ishlatiladi)
 class UserBase(BaseModel):
-    username: str
-    role: str = "user"
+    full_name: str
+    email: EmailStr
+    phone: str
+    role: UserRole = UserRole.CLIENT
 
+# Foydalanuvchi yaratish uchun
 class UserCreate(UserBase):
     password: str
 
+# Foydalanuvchini yangilash uchun
+class UserUpdate(BaseModel):
+    full_name: Optional[str] = None
+    email: Optional[EmailStr] = None
+    phone: Optional[str] = None
+    role: Optional[UserRole] = None
+    password: Optional[str] = None
+
+    class Config:
+        orm_mode = True
+
+# Foydalanuvchi o‘qishda qaytariladigan model
 class UserRead(UserBase):
     id: int
-    created_at: datetime | None = None
-
-class UserUpdate(UserBase):
-    password: Optional[str] = None
-    role: Optional[str] = None
-
-class UserOut(UserBase):
-    id: int
+    is_active: bool
+    is_superuser: bool
 
     class Config:
-        from_attributes = True
+        orm_mode = True
 
+# -------------------------------
+# Brand Schemas
+# -------------------------------
+class BrandBase(BaseModel):
+    name: str
+    description: Optional[str] = None
+    billz_id: Optional[str] = None
 
-# === Post ===
-
-class PostBase(BaseModel):
-    title: str
-    body: str
-    status: str = "draft"
-
-class PostCreate(PostBase):
-    user_id: int
-
-class PostRead(PostBase):
-    id: int
-    user_id: int
-    created_at: datetime | None = None
-
-    class Config:
-        from_attributes = True
-
-
-# === Follow ===
-
-class FollowBase(BaseModel):
-    following_user_id: int
-    followed_user_id: int
-
-class FollowCreate(FollowBase):
+class BrandCreate(BrandBase):
     pass
 
-class FollowRead(FollowBase):
-    created_at: datetime | None = None
-
-    class Config:
-        from_attributes = True
-
-
-# === Shipping ===
-class ShippingAddressBase(BaseModel):
-    full_name: str
-    address_line: str
-    city: str
-    postal_code: str
-    country: str
-
-class ShippingAddressCreate(ShippingAddressBase):
-    user_id: int
-
-class ShippingAddressRead(ShippingAddressBase):
+class BrandRead(BrandBase):
     id: int
 
     class Config:
-        from_attributes = True
+        orm_mode = True
 
-
-
-# === Notification ===
-class NotificationBase(BaseModel):
-    message: str
-    is_read: bool = False
-
-class NotificationCreate(NotificationBase):
-    user_id: int
-
-class NotificationRead(NotificationBase):
-    id: int
-
-    class Config:
-        from_attributes = True
-
-
-# ---------- PRODUCT SCHEMAS ----------
-
-class ProductBase(BaseModel):
-    name: str = Field(..., min_length=1, max_length=255)
+class BrandUpdate(BaseModel):
+    name: Optional[str] = None
     description: Optional[str] = None
-    price: Decimal = Field(..., gt=0)
-    image_url: Optional[str] = None
-    stock: int = Field(..., ge=0)
-    category_id: UUID
+    billz_id: Optional[str] = None
 
+    class Config:
+        orm_mode = True
+
+# -------------------------------
+# Branch Schemas
+# -------------------------------
+class BranchBase(BaseModel):
+    brand_id: int
+    address: str
+    phone: str
+
+class BranchCreate(BranchBase):
+    pass
+
+class BranchRead(BranchBase):
+    id: int
+
+    class Config:
+        orm_mode = True
+
+class BranchUpdate(BaseModel):
+    brand_id: Optional[int] = None
+    address: Optional[str] = None
+    phone: Optional[str] = None
+
+    class Config:
+        orm_mode = True
+
+# -------------------------------
+# Category Schemas
+# -------------------------------
+class CategoryBase(BaseModel):
+    name: str
+
+class CategoryCreate(CategoryBase):
+    pass
+
+class CategoryRead(CategoryBase):
+    id: int
+
+    class Config:
+        orm_mode = True
+
+class CategoryUpdate(BaseModel):
+    name: Optional[str] = None
+
+    class Config:
+        orm_mode = True
+
+# -------------------------------
+# Product Schemas
+# -------------------------------
+class ProductBase(BaseModel):
+    brand_id: int
+    category_id: int
+    name: str
+    description: Optional[str] = None
+    price: condecimal(max_digits=10, decimal_places=2)
 
 class ProductCreate(ProductBase):
     pass
 
+class ProductRead(ProductBase):
+    id: int
+
+    class Config:
+        orm_mode = True
 
 class ProductUpdate(BaseModel):
-    name: Optional[str] = Field(None, min_length=1, max_length=255)
+    brand_id: Optional[int] = None
+    category_id: Optional[int] = None
+    name: Optional[str] = None
     description: Optional[str] = None
-    price: Optional[Decimal] = Field(None, gt=0)
-    image_url: Optional[str] = None
-    stock: Optional[int] = Field(None, ge=0)
-    category_id: Optional[UUID] = None
-
-
-class ProductOut(ProductBase):
-    id: UUID
+    price: Optional[condecimal(max_digits=10, decimal_places=2)] = None
 
     class Config:
-        from_attributes = True
+        orm_mode = True
 
+# -------------------------------
+# ProductSize Schemas
+# -------------------------------
+class ProductSizeBase(BaseModel):
+    product_id: int
+    size: str
+    stock: int
 
-# ---------- CART SCHEMAS ----------
-
-class CartBase(BaseModel):
-    user_id: UUID
-    product_id: UUID
-    quantity: int = Field(..., gt=0)
-
-
-class CartItemCreate(CartBase):
+class ProductSizeCreate(ProductSizeBase):
     pass
 
-
-class CartItemUpdate(BaseModel):
-    quantity: Optional[int] = Field(None, gt=0)
-
-class CartIn(BaseModel):
-    product_id: int
-    quantity: int
-
-
-class CartItemOut(CartBase):
-    id: UUID
-    product: Optional[ProductOut] = None  # Nested product if needed
+class ProductSizeRead(ProductSizeBase):
+    id: int
 
     class Config:
-        from_attributes = True
+        orm_mode = True
 
+class ProductSizeUpdate(BaseModel):
+    product_id: Optional[int] = None
+    size: Optional[str] = None
+    stock: Optional[int] = None
 
-# ---------- ORDER SCHEMAS ----------
+    class Config:
+        orm_mode = True
 
+# -------------------------------
+# Order Schemas
+# -------------------------------
 class OrderBase(BaseModel):
-    user_id: UUID
-    total_price: Decimal = Field(..., gt=0)
-    status: str = Field(..., max_length=50)
-
+    user_id: int
+    status: Optional[str] = "pending"
+    total_price: condecimal(max_digits=10, decimal_places=2)
 
 class OrderCreate(OrderBase):
     pass
 
+class OrderRead(OrderBase):
+    id: int
+
+    class Config:
+        orm_mode = True
 
 class OrderUpdate(BaseModel):
-    total_price: Optional[Decimal] = Field(None, gt=0)
-    status: Optional[str] = Field(None, max_length=50)
-
-
-class OrderOut(OrderBase):
-    id: UUID
+    user_id: Optional[int] = None
+    status: Optional[str] = None
+    total_price: Optional[condecimal(max_digits=10, decimal_places=2)] = None
 
     class Config:
-        from_attributes = True
+        orm_mode = True
 
-
-# ---------- WISHLIST SCHEMAS ----------
-
-class WishlistCreate(BaseModel):
+# -------------------------------
+# OrderItem Schemas
+# -------------------------------
+class OrderItemBase(BaseModel):
+    order_id: int
     product_id: int
+    quantity: int
+    price: condecimal(max_digits=10, decimal_places=2)
 
-class WishlistOut(BaseModel):
-    id: int
-    product: ProductOut  
-
-    class Config:
-        from_attributes = True
-
-# ---------- ReviewBase SCHEMAS ----------
-
-class ReviewBase(BaseModel):
-    rating: float = Field(..., ge=1.0, le=5.0)
-    comment: Optional[str] = None
-
-class ReviewCreate(ReviewBase):
-    product_id: int
-
-class ReviewUpdate(ReviewBase):
+class OrderItemCreate(OrderItemBase):
     pass
 
-class ReviewOut(ReviewBase):
-    id: int
-    user_id: int
-    product_id: int
-
-    class Config:
-        from_attributes = True
-
-
-class ProductFilterParams(BaseModel):
-    min_price: Optional[float] = None
-    max_price: Optional[float] = None
-    min_rating: Optional[float] = None
-    category_id: Optional[int] = None
-    brand_id: Optional[int] = None
-    sort_by: Optional[str] = None  # 'price_asc', 'price_desc', 'rating_desc', 'latest'
-    page: Optional[int] = 1
-    per_page: Optional[int] = 10
-
-
-class ProductImageBase(BaseModel):
-    image_url: str
-
-class ProductImageCreate(ProductImageBase):
-    product_id: int
-
-class ProductImageRead(ProductImageBase):
+class OrderItemRead(OrderItemBase):
     id: int
 
     class Config:
-        from_attributes = True
+        orm_mode = True
 
-# ------------ ADMIN SCHEMAS ------------
-
-class AdminBase(BaseModel):
-    username: str
-    email: str
-    is_active: bool = True
-    is_superuser: bool = True
-
-class AdminCreate(AdminBase):
-    password: str
-
-class AdminRead(AdminBase):
-    id: int
-    created_at: datetime | None = None
+class OrderItemUpdate(BaseModel):
+    order_id: Optional[int] = None
+    product_id: Optional[int] = None
+    quantity: Optional[int] = None
+    price: Optional[condecimal(max_digits=10, decimal_places=2)] = None
 
     class Config:
-        from_attributes = True
+        orm_mode = True
 
-class AdminUpdate(AdminBase):
-    password: Optional[str] = None
-    is_active: Optional[bool] = None
+# -------------------------------
+# Delivery Schemas
+# -------------------------------
+class DeliveryBase(BaseModel):
+    order_id: int
+    provider: str
+    status: str
+    tracking_id: Optional[str] = None
 
-    
+class DeliveryCreate(DeliveryBase):
+    pass
+
+class DeliveryRead(DeliveryBase):
+    id: int
+
+    class Config:
+        orm_mode = True
+
+class DeliveryUpdate(BaseModel):
+    order_id: Optional[int] = None
+    provider: Optional[str] = None
+    status: Optional[str] = None
+    tracking_id: Optional[str] = None
+
+    class Config:
+        orm_mode = True
+
+# -------------------------------
+# Token Schemas
+# -------------------------------
+class Token(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+
+class TokenData(BaseModel):
+    user_id: Optional[int] = None
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# from pydantic import BaseModel, EmailStr, condecimal
+# from typing import List, Optional
+# from enum import Enum
+
+# # UserRole uchun Enum
+# class UserRole(str, Enum):
+#     ROOT_ADMIN = "root_admin"
+#     ADMIN = "admin"
+#     BRAND_MANAGER = "brand_manager"
+#     CLIENT = "client"
+
+# # User schemas
+# class UserBase(BaseModel):
+#     full_name: str
+#     email: EmailStr
+#     phone: str
+#     role: UserRole = UserRole.CLIENT
+
+# class UserCreate(UserBase):
+#     hashed_password: str
+
+# class UserRead(UserBase):
+#     id: int
+
+# class UserUpdate(BaseModel):
+#     email: Optional[EmailStr] = None
+#     full_name: Optional[str] = None
+#     password: Optional[str] = None
+
+#     class Config:
+#         orm_mode = True
+
+# # Token schemas
+# class Token(BaseModel):
+#     access_token: str
+#     token_type: str = "bearer"
+
+# class TokenData(BaseModel):
+#     user_id: Optional[int] = None
+
+# # Brand schemas
+# class BrandBase(BaseModel):
+#     name: str
+#     description: Optional[str] = None
+#     billz_id: Optional[str] = None
+
+# class BrandCreate(BrandBase):
+#     pass
+
+# class BrandRead(BrandBase):
+#     id: int
+
+# class BrandUpdate(BrandCreate):
+#     name: Optional[str] = None
+#     description: Optional[str] = None
+#     billz_id: Optional[str] = None
+
+#     class Config:
+#         orm_mode = True
+
+# # Branch schemas
+# class BranchBase(BaseModel):
+#     brand_id: int
+#     address: str
+#     phone: str
+
+# class BranchCreate(BranchBase):
+#     pass
+
+# class BranchRead(BranchBase):
+#     id: int
+
+# class BranchUpdate(BranchCreate):
+#     address: Optional[str] = None
+#     phone: Optional[str] = None
+
+#     class Config:
+#         orm_mode = True
+
+# # Category schemas
+# class CategoryBase(BaseModel):
+#     name: str
+
+# class CategoryCreate(CategoryBase):
+#     pass
+
+# class CategoryRead(CategoryBase):
+#     id: int
+
+#     class Config:
+#         orm_mode = True
+
+# # Product schemas
+# class ProductBase(BaseModel):
+#     brand_id: int
+#     category_id: int
+#     name: str
+#     description: Optional[str] = None
+#     price: condecimal(max_digits=10, decimal_places=2)
+
+# class ProductCreate(ProductBase):
+#     pass
+
+# class ProductRead(ProductBase):
+#     id: int
+
+#     class Config:
+#         orm_mode = True
+
+# # ProductSize schemas
+# class ProductSizeBase(BaseModel):
+#     product_id: int
+#     size: str
+#     stock: int
+
+# class ProductSizeCreate(ProductSizeBase):
+#     pass
+
+# class ProductSizeRead(ProductSizeBase):
+#     id: int
+
+#     class Config:
+#         orm_mode = True
+
+# # Order schemas
+# class OrderBase(BaseModel):
+#     user_id: int
+#     status: Optional[str] = "pending"
+#     total_price: condecimal(max_digits=10, decimal_places=2)
+
+# class OrderCreate(OrderBase):
+#     pass
+
+# class OrderRead(OrderBase):
+#     id: int
+
+#     class Config:
+#         orm_mode = True
+
+# # OrderItem schemas
+# class OrderItemBase(BaseModel):
+#     order_id: int
+#     product_id: int
+#     quantity: int
+#     price: condecimal(max_digits=10, decimal_places=2)
+
+# class OrderItemCreate(OrderItemBase):
+#     pass
+
+# class OrderItemRead(OrderItemBase):
+#     id: int
+
+#     class Config:
+#         orm_mode = True
+
+# # Delivery schemas
+# class DeliveryBase(BaseModel):
+#     order_id: int
+#     provider: str
+#     status: str
+#     tracking_id: Optional[str] = None
+
+# class DeliveryCreate(DeliveryBase):
+#     pass
+
+# class DeliveryRead(DeliveryBase):
+#     id: int
+
+#     class Config:
+#         orm_mode = True

@@ -1,28 +1,14 @@
+# app/core/database.py
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
-from sqlalchemy.orm import sessionmaker, declarative_base
+from sqlalchemy.orm import sessionmaker
 from app.core.config import settings
 
-# Create async engine
-engine = create_async_engine(settings.DATABASE_URL, echo=True)
+engine = create_async_engine(settings.DATABASE_URL, echo=False, future=True)
 
-async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
-Base = declarative_base()
-
-# Async session factory
-AsyncSessionLocal = sessionmaker(
-    bind=engine,
-    class_=AsyncSession,
-    expire_on_commit=False
+async_session_maker = sessionmaker(
+    engine, expire_on_commit=False, class_=AsyncSession
 )
 
-# Base for models
-Base = declarative_base()
-
-# Dependency for FastAPI
-async def get_db():
-    async with AsyncSessionLocal() as session:
-        yield session
-
-async def get_async_session() -> AsyncSession:
-    async with async_session() as session:
+async def get_db() -> AsyncSession:
+    async with async_session_maker() as session:
         yield session
