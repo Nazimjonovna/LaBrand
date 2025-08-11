@@ -5,12 +5,13 @@ from sqlalchemy import delete
 from app.models.models import OrderItem
 from app.schemas.schemas import OrderItemCreate, OrderItemUpdate
 
+
 class CRUDOrderItem:
     async def get(self, db: AsyncSession, order_item_id: int) -> Optional[OrderItem]:
         result = await db.execute(select(OrderItem).where(OrderItem.id == order_item_id))
         return result.scalars().first()
 
-    async def get_all(self, db: AsyncSession, skip=0, limit=100) -> List[OrderItem]:
+    async def get_all(self, db: AsyncSession, skip: int = 0, limit: int = 100) -> List[OrderItem]:
         result = await db.execute(select(OrderItem).offset(skip).limit(limit))
         return result.scalars().all()
 
@@ -33,5 +34,6 @@ class CRUDOrderItem:
     async def delete(self, db: AsyncSession, order_item_id: int) -> None:
         await db.execute(delete(OrderItem).where(OrderItem.id == order_item_id))
         await db.commit()
+
 
 crud_order_item = CRUDOrderItem()

@@ -5,12 +5,13 @@ from sqlalchemy import delete
 from app.models.models import Branch
 from app.schemas.schemas import BranchCreate, BranchUpdate
 
+
 class CRUDBranch:
     async def get(self, db: AsyncSession, branch_id: int) -> Optional[Branch]:
         result = await db.execute(select(Branch).where(Branch.id == branch_id))
         return result.scalars().first()
 
-    async def get_all(self, db: AsyncSession, skip=0, limit=100) -> List[Branch]:
+    async def get_all(self, db: AsyncSession, skip: int = 0, limit: int = 100) -> List[Branch]:
         result = await db.execute(select(Branch).offset(skip).limit(limit))
         return result.scalars().all()
 
@@ -33,5 +34,6 @@ class CRUDBranch:
     async def delete(self, db: AsyncSession, branch_id: int) -> None:
         await db.execute(delete(Branch).where(Branch.id == branch_id))
         await db.commit()
+
 
 crud_branch = CRUDBranch()

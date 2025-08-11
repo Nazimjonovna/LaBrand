@@ -1,8 +1,8 @@
-"""Initial migration
+"""init
 
-Revision ID: 2becd52d5ebe
-Revises: 0001_initial
-Create Date: 2025-08-09 18:35:12.271403
+Revision ID: 57fcff0aa059
+Revises: 
+Create Date: 2025-08-11 12:39:25.247734
 
 """
 from typing import Sequence, Union
@@ -12,8 +12,8 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '2becd52d5ebe'
-down_revision: Union[str, Sequence[str], None] = '0001_initial'
+revision: str = '57fcff0aa059'
+down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
@@ -41,9 +41,11 @@ def upgrade() -> None:
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('full_name', sa.String(length=255), nullable=False),
     sa.Column('email', sa.String(length=255), nullable=False),
-    sa.Column('phone', sa.String(length=20), nullable=False),
+    sa.Column('phone', sa.String(length=20), nullable=True),
     sa.Column('hashed_password', sa.String(length=255), nullable=False),
-    sa.Column('role', sa.Enum('ROOT_ADMIN', 'ADMIN', 'BRAND_MANAGER', 'CLIENT', name='userrole'), nullable=False),
+    sa.Column('role', sa.Enum('ROOT_ADMIN', 'ADMIN', 'BRAND_MANAGER', 'CLIENT', 'SUPERADMIN', name='userrole'), nullable=False),
+    sa.Column('is_active', sa.Boolean(), nullable=True),
+    sa.Column('is_superuser', sa.Boolean(), nullable=True),
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('phone')
     )

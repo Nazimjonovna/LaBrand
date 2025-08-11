@@ -5,12 +5,13 @@ from sqlalchemy import delete
 from app.models.models import Category
 from app.schemas.schemas import CategoryCreate, CategoryUpdate
 
+
 class CRUDCategory:
     async def get(self, db: AsyncSession, category_id: int) -> Optional[Category]:
         result = await db.execute(select(Category).where(Category.id == category_id))
         return result.scalars().first()
 
-    async def get_all(self, db: AsyncSession, skip=0, limit=100) -> List[Category]:
+    async def get_all(self, db: AsyncSession, skip: int = 0, limit: int = 100) -> List[Category]:
         result = await db.execute(select(Category).offset(skip).limit(limit))
         return result.scalars().all()
 
@@ -33,5 +34,6 @@ class CRUDCategory:
     async def delete(self, db: AsyncSession, category_id: int) -> None:
         await db.execute(delete(Category).where(Category.id == category_id))
         await db.commit()
+
 
 crud_category = CRUDCategory()

@@ -1,9 +1,9 @@
 from typing import List, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy import update, delete
+from sqlalchemy import delete
 from app.models.models import Brand
-from app.schemas.schemas import BrandRead as Brand, BrandCreate, BrandUpdate, BranchRead as Branch, BranchCreate, CategoryRead as Category, CategoryCreate, ProductRead as Product, ProductCreate, ProductSizeRead as ProductSize, ProductSizeCreate, OrderRead as Order, OrderCreate, OrderItemRead as OrderItem, OrderItemCreate, DeliveryRead as Delivery, DeliveryCreate
+from app.schemas.schemas import BrandCreate, BrandUpdate
 
 
 class CRUDBrand:
@@ -34,5 +34,6 @@ class CRUDBrand:
     async def delete(self, db: AsyncSession, brand_id: int) -> None:
         await db.execute(delete(Brand).where(Brand.id == brand_id))
         await db.commit()
+
 
 crud_brand = CRUDBrand()

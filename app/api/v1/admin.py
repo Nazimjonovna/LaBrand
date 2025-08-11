@@ -1,26 +1,33 @@
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
-from app.schemas.schemas import UserRead
+# app/api/v1/admin.py (async versiyasi)
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.ext.asyncio import AsyncSession
+from app.schemas.schemas import UserRead, UserRole
 from app.core.database import get_db
-from app.models.models import User
 from app.core.dependencies import get_current_active_user
-from app.schemas.schemas import UserRole
+from app.crud.user import crud_user
 
 router = APIRouter(prefix="/admin", tags=["Admin"])
 
 @router.get("/users", response_model=list[UserRead])
-def list_users(db: Session = Depends(get_db), current_user: User = Depends(get_current_active_user)):
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPERADMIN]:
-        raise HTTPException(status_code=403, detail="Access denied")
-    return db.query(User).all()
+async def list_users(
+    db: AsyncSession = Depends(get_db), 
+    current_user=Depends(get_current_active_user)
+):
+    if current_user.role not in [UserRole.admin, UserRole.superadmin]:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
+    users = await crud_user.get_all(db)
+    return users
 
-@router.delete("/users/{user_id}")
-def delete_user(user_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_active_user)):
-    if current_user.role != UserRole.SUPERADMIN:
-        raise HTTPException(status_code=403, detail="Only superadmins can delete users")
-    user = db.query(User).filter(User.id == user_id).first()
+@router.delete("/users/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_user(
+    user_id: int, 
+    db: AsyncSession = Depends(get_db), 
+    current_user=Depends(get_current_active_user)
+):
+    if current_user.role != UserRole.superadmin:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only superadmins can delete users")
+    user = await crud_user.get_by_id(db, user_id)
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
-    db.delete(user)
-    db.commit()
-    return {"message": "User deleted"}
+    await crud_user.delete(db, user_id)
+    return None

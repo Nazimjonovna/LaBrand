@@ -1,23 +1,23 @@
 from pydantic import BaseModel, EmailStr, condecimal
 from typing import Optional
 from enum import Enum
+from app.models.models import UserRole
 
 # -------------------------------
 # Enums
 # -------------------------------
-class UserRole(str, Enum):
-    ROOT_ADMIN = "root_admin"
-    ADMIN = "admin"
-    BRAND_MANAGER = "brand_manager"
-    CLIENT = "client"
+# class UserRole(str, Enum):
+#     ROOT_ADMIN = "root_admin"
+#     ADMIN = "admin"
+#     BRAND_MANAGER = "brand_manager"
+#     CLIENT = "client"
+#     SUPERADMIN = "superadmin"
+    
 
-# -------------------------------
-# User Schemas
-# -------------------------------
-class UserRole(str, Enum):
-    CLIENT = "CLIENT"
-    ADMIN = "ADMIN"
-    SUPERADMIN = "SUPERADMIN"
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str
+
 
 # Asosiy bazaviy schema (yaratish va o‘qishda ishlatiladi)
 class UserBase(BaseModel):
@@ -264,6 +264,9 @@ class Token(BaseModel):
 class TokenData(BaseModel):
     user_id: Optional[int] = None
 
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
 
 
 

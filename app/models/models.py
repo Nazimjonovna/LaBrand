@@ -10,6 +10,17 @@ class UserRole(str, enum.Enum):
     ADMIN = "admin"
     BRAND_MANAGER = "brand_manager"
     CLIENT = "client"
+    SUPERADMIN = "superadmin"
+
+    @classmethod
+    def _missing_(cls, value):
+        if isinstance(value, str):
+            v = value.lower()
+            for member in cls:
+                if member.value == v or member.name.lower() == v:
+                    return member
+        return None
+
 
 # Models
 class User(Base):
@@ -19,10 +30,10 @@ class User(Base):
     email = Column(String(255), unique=True, nullable=False, index=True)
     phone = Column(String(20), unique=True, nullable=True)
     hashed_password = Column(String(255), nullable=False)
-    role = Column(Enum(UserRole), nullable=False, default=UserRole.CLIENT)
+    role = Column(Enum(UserRole, name="userrole", native_enum=True), nullable=False, default=UserRole.CLIENT)
     is_active = Column(Boolean, default=False)
     is_superuser = Column(Boolean, default=False)
-    orders = relationship("Order", back_populates="user")
+    orders = relationship("Order", back_populates="user", cascade="all, delete-orphan", passive_deletes=True)
 
 class Brand(Base):
     __tablename__ = "brands"

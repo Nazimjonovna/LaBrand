@@ -1,16 +1,17 @@
 from typing import List, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy import delete, update
+from sqlalchemy import delete
 from app.models.models import Order
 from app.schemas.schemas import OrderCreate, OrderUpdate
+
 
 class CRUDOrder:
     async def get(self, db: AsyncSession, order_id: int) -> Optional[Order]:
         result = await db.execute(select(Order).where(Order.id == order_id))
         return result.scalars().first()
 
-    async def get_all(self, db: AsyncSession, skip=0, limit=100) -> List[Order]:
+    async def get_all(self, db: AsyncSession, skip: int = 0, limit: int = 100) -> List[Order]:
         result = await db.execute(select(Order).offset(skip).limit(limit))
         return result.scalars().all()
 
@@ -33,5 +34,6 @@ class CRUDOrder:
     async def delete(self, db: AsyncSession, order_id: int) -> None:
         await db.execute(delete(Order).where(Order.id == order_id))
         await db.commit()
+
 
 crud_order = CRUDOrder()

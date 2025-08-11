@@ -1,9 +1,12 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Depends, HTTPException, status
 from typing import List
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.schemas.schemas import BrandRead as Brand, BrandCreate,BrandUpdate, BranchRead as Branch, BranchCreate, CategoryRead as Category, CategoryCreate, ProductRead as Product, ProductCreate, ProductSizeRead as ProductSize, ProductSizeCreate, OrderRead as Order, OrderCreate, OrderItemRead as OrderItem, OrderItemCreate, DeliveryRead as Delivery, DeliveryCreate
+from sqlalchemy import select
+from app.schemas.schemas import BrandRead as Brand, BrandCreate, BrandUpdate
 from app.crud.brand import crud_brand
 from app.core.dependencies import get_db, get_current_active_superuser
+from app.models.models import User
+from fastapi import Response
 
 router = APIRouter(prefix="/brands", tags=["brands"])
 
@@ -16,14 +19,14 @@ async def read_brands(skip: int = 0, limit: int = 100, db: AsyncSession = Depend
 async def read_brand(brand_id: int, db: AsyncSession = Depends(get_db)):
     brand = await crud_brand.get(db, brand_id)
     if not brand:
-        raise HTTPException(status_code=404, detail="Brand not found")
+        raise HTTPException(status_code=404, detail=f"Brand {brand_id} not found")
     return brand
 
 @router.post("/", response_model=Brand, status_code=status.HTTP_201_CREATED)
 async def create_brand(
     brand_in: BrandCreate,
     db: AsyncSession = Depends(get_db),
-    current_user=Depends(get_current_active_superuser),
+    current_user: User = Depends(get_current_active_superuser),
 ):
     brand = await crud_brand.create(db, brand_in)
     return brand
@@ -33,11 +36,11 @@ async def update_brand(
     brand_id: int,
     brand_in: BrandUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user=Depends(get_current_active_superuser),
+    current_user: User = Depends(get_current_active_superuser),
 ):
     brand = await crud_brand.get(db, brand_id)
     if not brand:
-        raise HTTPException(status_code=404, detail="Brand not found")
+        raise HTTPException(status_code=404, detail=f"Brand {brand_id} not found")
     updated_brand = await crud_brand.update(db, brand, brand_in)
     return updated_brand
 
@@ -45,10 +48,10 @@ async def update_brand(
 async def delete_brand(
     brand_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user=Depends(get_current_active_superuser),
+    current_user: User = Depends(get_current_active_superuser),
 ):
     brand = await crud_brand.get(db, brand_id)
     if not brand:
-        raise HTTPException(status_code=404, detail="Brand not found")
+        raise HTTPException(status_code=404, detail=f"Brand {brand_id} not found")
     await crud_brand.delete(db, brand_id)
-    return None
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

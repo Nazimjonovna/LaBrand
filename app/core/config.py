@@ -10,9 +10,10 @@ class Settings(BaseSettings):
     # JWT
     SECRET_KEY: str = "changeme"
     ALGORITHM: str = "HS256"
-    TOKEN_EXPIRE_MINUTES: int = 1440  # minutes
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30   # Access token muddati (minutlarda)
+    REFRESH_TOKEN_EXPIRE_DAYS: int = 7      # Refresh token muddati (kunlarda)
 
-    # SMTP / Email (fastapi-mail 2.x expectations)
+    # SMTP / Email
     MAIL_USERNAME: EmailStr
     MAIL_PASSWORD: str
     MAIL_FROM: EmailStr
@@ -20,6 +21,7 @@ class Settings(BaseSettings):
     MAIL_SERVER: str = "smtp.gmail.com"
     MAIL_STARTTLS: bool = True
     MAIL_SSL_TLS: bool = False
+    USE_CREDENTIALS: bool = True
 
     class Config:
         env_file = ".env"

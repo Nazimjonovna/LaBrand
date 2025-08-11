@@ -5,12 +5,13 @@ from sqlalchemy import delete
 from app.models.models import Product
 from app.schemas.schemas import ProductCreate, ProductUpdate
 
+
 class CRUDProduct:
     async def get(self, db: AsyncSession, product_id: int) -> Optional[Product]:
         result = await db.execute(select(Product).where(Product.id == product_id))
         return result.scalars().first()
 
-    async def get_all(self, db: AsyncSession, skip=0, limit=100) -> List[Product]:
+    async def get_all(self, db: AsyncSession, skip: int = 0, limit: int = 100) -> List[Product]:
         result = await db.execute(select(Product).offset(skip).limit(limit))
         return result.scalars().all()
 
@@ -33,5 +34,6 @@ class CRUDProduct:
     async def delete(self, db: AsyncSession, product_id: int) -> None:
         await db.execute(delete(Product).where(Product.id == product_id))
         await db.commit()
+
 
 crud_product = CRUDProduct()

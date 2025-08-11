@@ -4,6 +4,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.schemas.schemas import ProductSizeBase as ProductSize, ProductSizeCreate, ProductSizeUpdate
 from app.crud.product_size import crud_product_size
 from app.core.dependencies import get_db, get_current_active_user, get_current_active_superuser
+from app.models.models import User
+from fastapi import Response
 
 router = APIRouter(prefix="/product_sizes", tags=["product_sizes"])
 
@@ -15,14 +17,14 @@ async def read_product_sizes(skip: int = 0, limit: int = 100, db: AsyncSession =
 async def read_product_size(product_size_id: int, db: AsyncSession = Depends(get_db)):
     product_size = await crud_product_size.get(db, product_size_id)
     if not product_size:
-        raise HTTPException(status_code=404, detail="ProductSize not found")
+        raise HTTPException(status_code=404, detail=f"ProductSize {product_size_id} not found")
     return product_size
 
 @router.post("/", response_model=ProductSize, status_code=status.HTTP_201_CREATED)
 async def create_product_size(
     product_size_in: ProductSizeCreate,
     db: AsyncSession = Depends(get_db),
-    current_user=Depends(get_current_active_user),  # Brand Manager yoki Admin
+    current_user: User = Depends(get_current_active_user),
 ):
     product_size = await crud_product_size.create(db, product_size_in)
     return product_size
@@ -32,11 +34,11 @@ async def update_product_size(
     product_size_id: int,
     product_size_in: ProductSizeUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user=Depends(get_current_active_user),
+    current_user: User = Depends(get_current_active_user),
 ):
     product_size = await crud_product_size.get(db, product_size_id)
     if not product_size:
-        raise HTTPException(status_code=404, detail="ProductSize not found")
+        raise HTTPException(status_code=404, detail=f"ProductSize {product_size_id} not found")
     updated_product_size = await crud_product_size.update(db, product_size, product_size_in)
     return updated_product_size
 
@@ -44,10 +46,10 @@ async def update_product_size(
 async def delete_product_size(
     product_size_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user=Depends(get_current_active_superuser),
+    current_user: User = Depends(get_current_active_superuser),
 ):
     product_size = await crud_product_size.get(db, product_size_id)
     if not product_size:
-        raise HTTPException(status_code=404, detail="ProductSize not found")
+        raise HTTPException(status_code=404, detail=f"ProductSize {product_size_id} not found")
     await crud_product_size.delete(db, product_size_id)
-    return None
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
