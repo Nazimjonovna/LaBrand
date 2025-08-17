@@ -6,7 +6,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.schemas.schemas import UserRead, UserUpdate
 from app.crud.user import CRUDUser
 from app.core.database import get_db
-from app.core.security import get_current_active_user, oauth2_scheme  # oauth2_scheme not required here but ok
+from app.core.security import get_current_active_user
+from app.core.dependencies import get_current_active_admin
 
 router = APIRouter(prefix="/users", tags=["users"])
 
