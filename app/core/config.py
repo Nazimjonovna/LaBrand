@@ -5,7 +5,7 @@ from pydantic import EmailStr
 
 class Settings(BaseSettings):
     # Database
-    DATABASE_URL: str = "postgresql+asyncpg://postgres:0200@db/LaModa"
+    DATABASE_URL: str = "postgresql+asyncpg://postgres:password123@db/LaModa"
 
     # JWT
     SECRET_KEY: str = "changeme"
@@ -14,9 +14,9 @@ class Settings(BaseSettings):
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7      # Refresh token muddati (kunlarda)
 
     # SMTP / Email
-    MAIL_USERNAME: EmailStr
-    MAIL_PASSWORD: str
-    MAIL_FROM: EmailStr
+    MAIL_USERNAME: EmailStr = "your-email@gmail.com"
+    MAIL_PASSWORD: str = "your-app-password"
+    MAIL_FROM: EmailStr = "your-email@gmail.com"
     MAIL_PORT: int = 587
     MAIL_SERVER: str = "smtp.gmail.com"
     MAIL_STARTTLS: bool = True

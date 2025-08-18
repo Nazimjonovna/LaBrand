@@ -1,88 +1,57 @@
-# Byte-compiled / optimized / DLL files
+# Python
 __pycache__/
 *.py[cod]
-*$py.class
-
-# C extensions
+*.pyo
+*.pyd
 *.so
-
-# Distribution / packaging
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-*.egg-info/
-.installed.cfg
 *.egg
+*.egg-info/
+dist/
+build/
+.eggs/
 
 # Virtual environment
 venv/
-ENV/
-env/
-.venv/
-.ENV/
 .env/
-env.bak/
-venv.bak/
+.venv/
+env/
+ENV/
+*.env
 
-# VS Code
+# IDE / Editor files
 .vscode/
-
-# PyCharm
 .idea/
+*.swp
+*.swo
+*.DS_Store
 
-# Pytest
+# Migrations & Database
+migrations/versions/*.pyc
+migrations/__pycache__/
+*.db
+*.sqlite3
+
+# Logs
+*.log
+
+# Pytest / Coverage
+.coverage
+htmlcov/
 .cache/
 .pytest_cache/
 
-# Coverage reports
-htmlcov/
-.tox/
-.nox/
-.coverage
-.coverage.*
-.cache
-nosetests.xml
-coverage.xml
-*.cover
-*.py,cover
-.hypothesis/
-.pytest_cache/
+# Docker
+*.pid
+*.seed
+*.bak
+*.tmp
+*.log
+docker-compose.override.yml
 
-# mypy
-.mypy_cache/
-.dmypy.json
-dmypy.json
-
-# Pyre type checker
-.pyre/
-
-# pylance
-.pyright/
-
-# FastAPI related (optional static/media folders)
+# Static / Media
 static/
 media/
+uploads/
 
-# SQLite DB
-*.sqlite3
-*.db
-
-# Log files
-*.log
-
-# dotenv
-.env
-.env.*
-
-# Mac/Linux system files
-.DS_Store
-Thumbs.db
+# Jupyter
+.ipynb_checkpoints

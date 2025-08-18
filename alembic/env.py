@@ -42,7 +42,7 @@ def run_migrations_offline() -> None:
     script output.
 
     """
-    # Use environment variable if available, otherwise use config
+    # Use environment variable if available, otherwise fall back to config
     url = os.getenv("ALEMBIC_DATABASE_URL") or config.get_main_option("sqlalchemy.url")
     context.configure(
         url=url,
@@ -62,11 +62,11 @@ def run_migrations_online() -> None:
     and associate a connection with the context.
 
     """
-    # Use environment variable if available, otherwise use config
-    database_url = os.getenv("ALEMBIC_DATABASE_URL") or config.get_main_option("sqlalchemy.url")
+    # Use environment variable if available, otherwise fall back to config
+    url = os.getenv("ALEMBIC_DATABASE_URL") or config.get_main_option("sqlalchemy.url")
     
-    # Update the config with the correct URL
-    config.set_main_option("sqlalchemy.url", database_url)
+    # Override the sqlalchemy.url in the config
+    config.set_main_option("sqlalchemy.url", url)
     
     connectable = engine_from_config(
         config.get_section(config.config_ini_section, {}),
