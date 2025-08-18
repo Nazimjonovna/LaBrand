@@ -5,7 +5,7 @@ from pydantic import EmailStr
 
 class Settings(BaseSettings):
     # Database
-    DATABASE_URL: str = "postgresql+asyncpg://postgres:0200@localhost/LaModa"
+    DATABASE_URL: str = "postgresql+asyncpg://postgres:0200@db/LaModa"
 
     # JWT
     SECRET_KEY: str = "changeme"
