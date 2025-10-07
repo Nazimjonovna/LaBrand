@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query
 from typing import List, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
-from app.schemas.schemas import ProductBase as Product, ProductCreate, ProductUpdate
+from app.schemas.schemas import ProductBase as Product, ProductCreate, ProductUpdate, ProductSchema
 from app.crud.product import crud_product
 from app.core.dependencies import get_db, get_current_active_superuser, get_current_active_user
 from app.models.models import User
@@ -35,7 +35,7 @@ async def read_product(product_id: int, db: AsyncSession = Depends(get_db)):
         raise HTTPException(status_code=404, detail=f"Product {product_id} not found")
     return product
 
-@router.post("/", response_model=Product, status_code=status.HTTP_201_CREATED)
+@router.post("/", response_model=ProductSchema, status_code=status.HTTP_201_CREATED)
 async def create_product(
     product_in: ProductCreate,
     db: AsyncSession = Depends(get_db),
