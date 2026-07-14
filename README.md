@@ -13,7 +13,6 @@ LaModa — O'zbekiston bozori uchun mo'ljallangan **ko'p brendli (multi-brand) o
 - [Muhit o'zgaruvchilari](#muhit-ozgaruvchilari)
 - [API hujjatlari](#api-hujjatlari)
 - [Rollar va ruxsatlar](#rollar-va-ruxsatlar)
-- [⚠️ Xavfsizlik bo'yicha JIDDIY ogohlantirish](#-xavfsizlik-boyicha-jiddiy-ogohlantirish)
 - [Muallif haqida](#muallif-haqida)
 
 ## Asosiy imkoniyatlar
